@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AIML Lab - Maternal Health Risk Prediction</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 16px;
+      background: #f3f5f9;
+      color: #1f2937;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    main {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: 0 8px 28px rgba(0,0,0,.08);
+    }
+    h1 { margin-top: 0; color: #173b68; }
+    p { line-height: 1.6; }
+    .note {
+      padding: 12px 15px;
+      background: #eef6ff;
+      border-left: 4px solid #2878c8;
+      border-radius: 6px;
+      margin: 18px 0;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 20px;
+      border-radius: 10px;
+      background: #111827;
+      color: #e5e7eb;
+      line-height: 1.55;
+      font-size: 14px;
+      white-space: pre;
+    }
+    code { font-family: Consolas, Monaco, monospace; }
+    footer { margin-top: 20px; color: #6b7280; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>AIML Lab Practical</h1>
+    <h2>Maternal Health Risk Prediction using Random Forest Classifier</h2>
+    <p>This Python program loads the Maternal Health Risk dataset, explores the data,
+       visualizes feature relationships, trains a Random Forest classifier, and displays
+       the individual decision trees.</p>
+
+    <div class="note">
+      <strong>Before running:</strong> Update the CSV file path below to the location
+      where the dataset is saved on your computer. Install the required packages if needed:
+      <code>pip install pandas numpy seaborn matplotlib scikit-learn</code>
+    </div>
+
+    <h2>Python Program</h2>
+    <pre><code>import pandas as pd
+import numpy as np
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.tree import plot_tree
+
+# Load the dataset
+dataset = pd.read_csv(
+    r"C:/Users/hp/Desktop/tagore/AIML/AIML LAB/Maternal Health Risk Data Set.csv"
+)
+
+# Display the first few rows of the dataset
+print(dataset.head())
+
+# Check dataset information
+print(dataset.info())
+
+# Descriptive statistics of the dataset
+print(dataset.describe().T)
+
+# Pairplot to visualize relationships between variables
+g = sns.pairplot(dataset, hue="RiskLevel")
+g.fig.suptitle(
+    "Scatterplot and histogram of pairs of variables color coded by risk level",
+    fontsize=14,
+    y=1.05
+)
+plt.show()
+
+# Replace categorical labels with numerical values
+dataset["RiskLevel"] = dataset["RiskLevel"].replace({
+    "low risk": 0,
+    "mid risk": 1,
+    "high risk": 2
+})
+
+# Separate features (X) and target variable (y)
+y = dataset["RiskLevel"]
+X = dataset.drop(["RiskLevel"], axis=1)
+
+# Split dataset into train and test sets
+SEED = 42
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.2,
+    random_state=SEED
+)
+
+# Initialize and fit Random Forest Classifier
+rfc = RandomForestClassifier(
+    n_estimators=3,
+    max_depth=2,
+    random_state=SEED
+)
+rfc.fit(X_train, y_train)
+
+# Predictions
+y_pred = rfc.predict(X_test)
+
+# Plot individual decision trees
+features = X.columns.values
+classes = ["0", "1", "2"]
+
+for estimator in rfc.estimators_:
+    plt.figure(figsize=(12, 6))
+    plot_tree(
+        estimator,
+        feature_names=features,
+        class_names=classes,
+        filled=True,
+        rounded=True
+    )
+    plt.show()</code></pre>
+
+    <footer>Note: The original code's final tree-plotting loop had missing indentation and an incomplete
+    line. These have been corrected so the program can run.</footer>
+  </main>
+</body>
+</html>
